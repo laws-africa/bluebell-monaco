@@ -1092,7 +1092,7 @@ export const AKN_TO_TEXT = `
   </xsl:template>
 
   <!-- general inlines that follow a common pattern -->
-  <xsl:template match="a:abbr | a:def | a:term | a:inline | a:ins | a:del">
+  <xsl:template match="a:abbr | a:def | a:term | a:inline | a:ins | a:del | a:fillIn">
     <xsl:param name="indent">0</xsl:param>
 
     <xsl:text>{{</xsl:text>
@@ -1105,6 +1105,9 @@ export const AKN_TO_TEXT = `
       </xsl:when>
       <xsl:when test="self::a:del">
         <xsl:text>-</xsl:text>
+      </xsl:when>
+      <xsl:when test="self::a:fillIn">
+        <xsl:text>fillin</xsl:text>
       </xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="local-name(.)" />

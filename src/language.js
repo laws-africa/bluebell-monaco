@@ -15,7 +15,7 @@ export const LANGUAGE_DEF = {
   // dotted classes for inlines
   classes: /\.[^. {}]+/,
   attrs: /{(?:[^} ]+\s+[^} ]+)*}/,
-  inlines: /abbr|def|em|inline|term|\^|_|>|\+|-/,
+  inlines: /abbr|def|em|fillin|inline|term|\^|_|>|\+|-/,
   tables: /TABLE|TR|TH|TC/,
   tokenizer: {
     root: [
