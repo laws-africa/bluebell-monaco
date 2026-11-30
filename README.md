@@ -7,8 +7,9 @@
 * An Indigo GrammarModel for Bluebell
 
 This repo's AKN-to-text XSLT is automatically updated when
-[`bluebell/akn_text.xsl`](https://github.com/laws-africa/bluebell/blob/master/bluebell/akn_text.xsl) is updated in the
-Bluebell repo.
+[`bluebell/akn_text.xsl`](https://github.com/laws-africa/bluebell/blob/main/bluebell/akn_text.xsl) is updated in the
+Bluebell repo. This synchronises the bundled unparse stylesheet only; changes to
+Monaco syntax highlighting must also be made in `src/language.js`.
 
 ## Installation
 
@@ -52,6 +53,26 @@ editor.trigger('your-app', 'format.bold');
 
 1. Install dependencies: `npm install`
 2. Run tests: `npm test`
+
+## Updating grammar and unparse support
+
+When Bluebell adds an inline keyword, update the Monarch rules in
+`src/language.js` and add tokenization coverage in `tests/language.js`. For
+example, lowercase `{{fillin}}` uses the same nested inline rules as `{{term}}`;
+classes, attributes and inline content retain their usual syntax.
+
+Regenerate the bundled unparse stylesheet from the matching Bluebell checkout:
+
+```bash
+./update-xslt-from-bluebell.sh /path/to/bluebell/bluebell/akn_text.xsl
+```
+
+Do not hand-edit `src/xslt.js`. Bluebell's upstream workflow dispatches this
+repository's `update-xslt.yml` workflow when its canonical stylesheet changes on
+`main`; that workflow opens a stylesheet-update PR. It does not update the
+Monarch rules. Test both `npm test` (native XSLT) and `npm run test:no-xslt`
+(shared XSLT fallback) before releasing. The fill-in regressions include nested
+content, significant whitespace, classes, widths and fields in table cells.
 
 ## Running demo
 

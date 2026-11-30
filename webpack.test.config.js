@@ -10,6 +10,9 @@ module.exports = {
     rules: [{
       test: /\.css$/,
       use: ['css-loader']
+    }, {
+      test: /\.ttf$/,
+      type: 'asset/resource'
     }],
   }
 };

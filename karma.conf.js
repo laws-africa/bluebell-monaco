@@ -14,8 +14,12 @@ module.exports = function(config) {
     port: 9876,
     colors: true,
     logLevel: config.LOG_INFO,
-    browsers: ['ChromeHeadless'],
+    browsers: ['ChromeHeadlessWithXslt'],
     customLaunchers: {
+      ChromeHeadlessWithXslt: {
+        base: 'ChromeHeadless',
+        flags: ['--enable-features=XSLT', '--enable-blink-features=XSLT']
+      },
       ChromeHeadlessWithoutXslt: {
         base: 'ChromeHeadless',
         flags: ['--disable-features=XSLT', '--disable-blink-features=XSLT']

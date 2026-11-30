@@ -21,6 +21,28 @@ describe('BluebellGrammarModel', () => {
     });
   });
   describe('#xmlToText()', () => {
+    it('preserves empty, sized, mixed-content and nested fillIn fields', async () => {
+      const xml = new DOMParser().parseFromString(
+        '<p xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0">Before <fillIn class="required" width="3em" title="Name"/> / <fillIn>  </fillIn> / <fillIn width="12em"> <b>Name</b> <fillIn width="2em"/> after </fillIn> tail.</p>',
+        'text/xml'
+      );
+      const grammar = new BluebellGrammarModel();
+      await grammar.setup();
+      expect(grammar.xmlToText(xml)).to.equal(
+        'Before {{fillin.required{width 3em|title Name} }} / {{fillin   }} / {{fillin{width 12em}  **Name** {{fillin{width 2em} }} after }} tail.\n'
+      );
+    });
+
+    it('keeps fillIn elements in table cells', async () => {
+      const xml = new DOMParser().parseFromString(
+        '<table xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0"><tr><td><p>Applicant <fillIn/></p></td></tr></table>',
+        'text/xml'
+      );
+      const grammar = new BluebellGrammarModel();
+      await grammar.setup();
+      expect(grammar.xmlToText(xml)).to.equal('TABLE\n  TR\n    TC\n      Applicant {{fillin }}\n');
+    });
+
     it('should unparse xml correctly', () => {
       const xml = `<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0">
   <statement>
