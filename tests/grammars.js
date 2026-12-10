@@ -29,7 +29,19 @@ describe('BluebellGrammarModel', () => {
       const grammar = new BluebellGrammarModel();
       await grammar.setup();
       expect(grammar.xmlToText(xml)).to.equal(
-        'Before {{fillin.required{width 3em|title Name} }} / {{fillin   }} / {{fillin{width 12em}  **Name** {{fillin{width 2em} }} after }} tail.\n'
+        'Before {{fillin.required{width 3em|title Name}}} / {{fillin   }} / {{fillin{width 12em}  **Name** {{fillin{width 2em}}} after }} tail.\n'
+      );
+    });
+
+    it('omits padding only for empty fields, preserving whitespace and nested content', async () => {
+      const xml = new DOMParser().parseFromString(
+        '<p xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0"><fillIn/> / <fillIn width="3em"/> / <fillIn> </fillIn> / <fillIn><b>Name</b></fillIn></p>',
+        'text/xml'
+      );
+      const grammar = new BluebellGrammarModel();
+      await grammar.setup();
+      expect(grammar.xmlToText(xml)).to.equal(
+        '{{fillin}} / {{fillin{width 3em}}} / {{fillin  }} / {{fillin **Name**}}\n'
       );
     });
 
@@ -40,7 +52,7 @@ describe('BluebellGrammarModel', () => {
       );
       const grammar = new BluebellGrammarModel();
       await grammar.setup();
-      expect(grammar.xmlToText(xml)).to.equal('TABLE\n  TR\n    TC\n      Applicant {{fillin }}\n');
+      expect(grammar.xmlToText(xml)).to.equal('TABLE\n  TR\n    TC\n      Applicant {{fillin}}\n');
     });
 
     it('should unparse xml correctly', () => {
