@@ -15,7 +15,7 @@ export const LANGUAGE_DEF = {
   // dotted classes for inlines
   classes: /\.[^. {}]+/,
   attrs: /{(?:[^} ]+\s+[^} ]+)*}/,
-  inlines: /abbr|def|em|fillin|inline|term|\^|_|>|\+|-/,
+  inlines: /abbr|def|em|fillin|inline|term|\^|_|>|\+|-|(?:ref|sup|sub)(?=[.{])/,
   tables: /TABLE|TR|TH|TC/,
   tokenizer: {
     root: [
@@ -57,12 +57,21 @@ export const LANGUAGE_DEF = {
     ],
 
     inlines: [
+      // Two adjacent openers need two closing markers on the same line.
+      [/(\*\*)(\*\*)(?=(?:(?!\*\*).)+\*\*.*\*\*)/, [
+        {token: 'inline.bold', next: '@bold'},
+        {token: 'inline.bold', next: '@bold'}
+      ]],
       // specifically-styled inlines
       [/\*\*/, 'inline.bold', '@bold'],
       [/\/\//, 'inline.italic', '@italic'],
       [/__/, 'inline.underline', '@underline'],
+      // Named formatting ends with }} even when it contains shorthand.
+      [/({{b(?=[.{]))(@classes*)(@attrs?)/, ['keyword', 'string', {token: 'number', next: '@styled.bold'}]],
+      [/({{i(?=[.{]))(@classes*)(@attrs?)/, ['keyword', 'string', {token: 'number', next: '@styled.italic'}]],
+      [/({{u(?=[.{]))(@classes*)(@attrs?)/, ['keyword', 'string', {token: 'number', next: '@styled.underline'}]],
       // remarks
-      [/({{\*)(@classes*)(@attrs?)/, ['keyword', 'string', {token: 'number', next: '@remark'}]],
+      [/({{(?:\*|remark(?=[.{])))(@classes*)(@attrs?)/, ['keyword', 'string', {token: 'number', next: '@remark'}]],
       // links
       [/({{>)(@classes*)(@attrs?)([^ ]*)/, ['keyword', 'string', 'number', {token: 'inline.link', next: '@inline'}]],
       // generic nested inlines
@@ -72,6 +81,12 @@ export const LANGUAGE_DEF = {
     inline: [
       [/}}/, 'keyword', '@pop'],
       {include: '@inlines'},
+    ],
+
+    styled: [
+      [/}}/, 'keyword', '@pop'],
+      {include: '@inlines'},
+      [/./, {token: 'inline.$S2'}]
     ],
 
     remark: [
